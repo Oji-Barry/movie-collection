@@ -483,6 +483,24 @@ async function loadMovies() {
   movies.sort((a,b) => a.title.localeCompare(b.title));
   filtered = [...movies];
   render();
+  openFromLink();
+}
+
+// Deep links: ?id=123 opens that title's banner, ?q=text runs a search
+function openFromLink() {
+  const p = new URLSearchParams(location.search);
+  const id = p.get('id'), q = p.get('q');
+  if (id) {
+    const m = movies.find(x => String(x.id) === id);
+    if (!m) return;
+    document.getElementById('searchInput').value = m.title;
+    applyFilters();
+    const i = filtered.indexOf(m);
+    if (i >= 0) toggleRow(i);
+  } else if (q) {
+    document.getElementById('searchInput').value = q;
+    applyFilters();
+  }
 }
 
 // ── Render helpers ────────────────────────────────────────────────────────────
