@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Watch — Øjì's Film Database</title>
+<title>Watch - Øjì's Film Database</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0a0c;--surface:#111116;--surface2:#18181f;--border:#2a2a35;--accent:#e8c84a;--accent2:#c0392b;--text:#e8e8f0;--text-dim:#7a7a90;--text-faint:#3a3a50;--radius:6px}
@@ -123,7 +123,7 @@ async function loadMovie() {
   if (fileParam && /^[\w-]{10,}$/.test(fileParam)) {
     const title = params.get('title') || 'Episode';
     const sub = params.get('sub') || '';
-    document.title = `${title} — Øjì's Film Database`;
+    document.title = `${title} - Øjì's Film Database`;
     renderPlayer(fileParam, title, sub, sub ? `${sub} - ${title}` : title);
     return;
   }

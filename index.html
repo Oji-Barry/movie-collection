@@ -525,11 +525,11 @@ function formatBadges(m) {
   }).join('')}</div>`;
 }
 function genreChips(genres) {
-  if (!Array.isArray(genres) || !genres.length) return '<span style="color:var(--text-faint)">—</span>';
+  if (!Array.isArray(genres) || !genres.length) return '<span style="color:var(--text-faint)">-</span>';
   return `<div class="chips-wrap">${genres.map((g,i) => `<span class="genre-chip${i===0?' primary':''}">${g}</span>`).join('')}</div>`;
 }
 function editionBadges(editions) {
-  if (!Array.isArray(editions) || !editions.length) return '<span style="color:var(--text-faint)">—</span>';
+  if (!Array.isArray(editions) || !editions.length) return '<span style="color:var(--text-faint)">-</span>';
   return `<div class="edition-wrap">${editions.map(e => `<span class="edition-badge${e.toLowerCase().includes('steelbook') ? ' steelbook' : ''}">${e}</span>`).join('')}</div>`;
 }
 
@@ -549,16 +549,16 @@ function render() {
       <td class="td-title">${m.title}${m.isShow ? '<span class="show-badge">TV</span>' : ''}</td>
       <td><span class="rating-badge">${m.rating}</span></td>
       <td class="td-dim">${m.year}</td>
-      <td class="td-dim" style="font-size:12px">${m.released||'—'}</td>
-      <td class="td-dim">${m.runtime||'—'}</td>
+      <td class="td-dim" style="font-size:12px">${m.released||'-'}</td>
+      <td class="td-dim">${m.runtime||'-'}</td>
       <td>${genreChips(m.genre)}</td>
-      <td>${Array.isArray(m.category) && m.category.length ? `<div class="chips-wrap">${m.category.map(c=>`<span class="genre-chip">${c}</span>`).join('')}</div>` : m.category ? `<span class="genre-chip">${m.category}</span>` : '<span style="color:var(--text-faint)">—</span>'}</td>
+      <td>${Array.isArray(m.category) && m.category.length ? `<div class="chips-wrap">${m.category.map(c=>`<span class="genre-chip">${c}</span>`).join('')}</div>` : m.category ? `<span class="genre-chip">${m.category}</span>` : '<span style="color:var(--text-faint)">-</span>'}</td>
       <td class="td-dim">${m.director}</td>
       <td>${formatBadges(m)}</td>
       <td>${editionBadges(m.edition)}</td>
-      <td class="td-dim" style="text-align:center;padding:11px 8px">${m.isShow ? '—' : m.discs}</td>
+      <td class="td-dim" style="text-align:center;padding:11px 8px">${m.isShow ? '-' : m.discs}</td>
       <td>${m.imdb ? `<a class="imdb-link" href="${m.imdb}" target="_blank" onclick="event.stopPropagation()">IMDb ↗</a>` : ''}</td>
-      <td class="td-dim" style="font-size:12px">${m.shelf||'—'}</td>
+      <td class="td-dim" style="font-size:12px">${m.shelf||'-'}</td>
     </tr>`).join('');
 }
 
@@ -733,12 +733,12 @@ document.getElementById('typeFilter').addEventListener('change', applyFilters);
 function openEdit(id) {
   const m = movies.find(x=>x.id===id); if (!m) return;
   editingId = id;
-  document.getElementById('modalTitle').textContent = 'Edit — ' + m.title;
+  document.getElementById('modalTitle').textContent = 'Edit - ' + m.title;
   document.getElementById('f-title').value = m.title;
   document.getElementById('f-year').value = m.year;
   document.getElementById('f-released').value = m.released||'';
   document.getElementById('f-runtime').value = m.runtime||'';
-  document.getElementById('f-category').value = m.category||'';
+  document.getElementById('f-category').value = Array.isArray(m.category) ? m.category.join(', ') : (m.category||'');
   document.getElementById('f-director').value = m.director;
   const fmts = Array.isArray(m.format)?m.format:[m.format];
   document.getElementById('fmt-4k').checked = fmts.includes('4K UHD');
@@ -775,7 +775,7 @@ function saveMovie() {
     released: document.getElementById('f-released').value.trim(),
     runtime: document.getElementById('f-runtime').value.trim(),
     genre: genres.length ? genres : movies[idx].genre,
-    category: document.getElementById('f-category').value.trim(),
+    category: document.getElementById('f-category').value.split(',').map(c=>c.trim()).filter(Boolean),
     director: document.getElementById('f-director').value.trim(),
     format: selFmts.length ? selFmts : movies[idx].format,
     edition: editions,
