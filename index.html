@@ -332,6 +332,7 @@ a.format-badge:hover{filter:brightness(1.25);box-shadow:0 0 0 1px rgba(46,204,11
       <div class="field"><label>Shelf Location</label><input id="f-shelf" placeholder="FAN-A"></div>
       <div class="field"><label>IMDb URL</label><input id="f-imdb" type="url"></div>
     </div>
+    <div class="field"><label>Jellyfin Item ID <span style="color:var(--text-faint);font-weight:400;text-transform:none;letter-spacing:0">(blank = search Jellyfin by title)</span></label><input id="f-jellyfinid" placeholder="32-character id from the Jellyfin page address"></div>
     <div class="field"><label>Poster Image URL <span style="color:var(--text-faint);font-weight:400;text-transform:none;letter-spacing:0">(overrides auto-lookup)</span></label><input id="f-image" type="url" placeholder="https://…"></div>
     <div class="field"><label>Plot <span style="color:var(--text-faint);font-weight:400;text-transform:none;letter-spacing:0">(overrides auto-fetch)</span></label><textarea id="f-plot" style="height:80px" placeholder="Paste a plot summary here if APIs can't find one…"></textarea></div>
     <div class="field"><label>Notes</label><textarea id="f-notes"></textarea></div>
@@ -346,6 +347,13 @@ a.format-badge:hover{filter:brightness(1.25);box-shadow:0 0 0 1px rgba(46,204,11
 <script>
 const OMDB_KEY = '13c7cf73';
 const TMDB_KEY = 'e8e4a43c88d2040167237e9343738a96';
+// Jellyfin on the media server (Tailscale address). No key here: links only.
+const JELLYFIN_URL = 'http://100.83.172.60:8096';
+// Opens the movie's own Jellyfin page when its item id is known, else a Jellyfin search.
+function jellyfinLink(m) {
+  if (m.jellyfinId) return `${JELLYFIN_URL}/web/#/details?id=${encodeURIComponent(m.jellyfinId)}`;
+  return `${JELLYFIN_URL}/web/#/search.html?query=${encodeURIComponent(m.title)}`;
+}
 const posterCache = {};
 const plotCache = {};
 const ALL_FORMATS = ['4K UHD','Blu-ray','DVD','Digital','VHS'];
@@ -629,6 +637,7 @@ async function toggleRow(i) {
 
   document.getElementById('bannerActions').innerHTML = `
     ${m.imdb ? `<a class="banner-link" href="${m.imdb}" target="_blank">View on IMDb ↗</a>` : ''}
+    <a class="banner-link" href="${jellyfinLink(m)}" target="_blank" title="${m.jellyfinId ? 'Open in Jellyfin' : 'Search Jellyfin for this title'}">${m.jellyfinId ? 'Open in Jellyfin ↗' : 'Find in Jellyfin ↗'}</a>
     <button class="edit-btn" onclick="openEdit(${m.id})">✏ Edit</button>`;
 
   // hide toggle if plot fits without clipping
@@ -751,6 +760,7 @@ function openEdit(id) {
   document.getElementById('f-shelf').value = m.shelf||'';
   document.getElementById('f-imdb').value = m.imdb;
   document.getElementById('f-drivefileid').value = m.driveFileId||'';
+  document.getElementById('f-jellyfinid').value = m.jellyfinId||'';
   document.getElementById('f-image').value = m.image||'';
   document.getElementById('f-plot').value = m.plot||'';
   document.getElementById('f-notes').value = m.notes||'';
@@ -784,6 +794,7 @@ function saveMovie() {
     shelf: document.getElementById('f-shelf').value.trim(),
     imdb: document.getElementById('f-imdb').value.trim(),
     driveFileId: document.getElementById('f-drivefileid').value.trim(),
+    jellyfinId: document.getElementById('f-jellyfinid').value.trim(),
     image: document.getElementById('f-image').value.trim(),
     plot: document.getElementById('f-plot').value.trim(),
     notes: document.getElementById('f-notes').value.trim()
